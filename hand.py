@@ -7,8 +7,8 @@ class Hand:
   def get_fingers(self):
     return self.__number_of_fingers_up
   
-  def add_finger(self):
-    self.__number_of_fingers_up += 1
+  def add_finger(self, number_of_fingers_to_add):
+    self.__number_of_fingers_up += number_of_fingers_to_add
     self.check_if_alive()
   
   def take_off_finger(self):
@@ -22,14 +22,16 @@ class Hand:
       self.kill()
 
   def kill(self):
+    print(f"Hand dies")
     self.__alive = False
 
   def revive(self):
+    print(f"Hand revives")
     self.__alive = True
     self.__number_of_fingers_up = 1
 
   def __str__(self):
     if(self.__alive):
-      return self.__number_of_fingers_up
+      return str(self.__number_of_fingers_up)
     else :
       return "Dead hand"

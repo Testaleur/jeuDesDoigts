@@ -1,14 +1,12 @@
 from hand import Hand
 from strategy import Strategy
 
-NUMBER_OF_HANDS = 2
-
 class Player:
-  def __init__(self, id):
+  def __init__(self, id, number_of_hands):
     self.__id = id
     self.__is_playing = True
     self.__hands = []
-    for i in range(NUMBER_OF_HANDS):
+    for i in range(number_of_hands):
       self.__hands.append(Hand(i))
     self.__strategy = self.pick_strategy()
 
@@ -16,10 +14,21 @@ class Player:
     return self.__is_playing
   
   def play(self, other_players):
-    target, hand_id = self.__strategy(self, other_players)
-    hand = target.get_hands()[hand_id]
-    hand.add_finger()
-    print(f"Player {self.__id} attacks player {self.__id}, hand {hand_id}") # to do
+    # pick player and hand to attack, and how many fingers to add
+    target_player, hand_id, number_of_fingers_to_add = self.__strategy.do_strategy(self, other_players)
+    hand = target_player.get_hands()[hand_id]
+    print(f"Player {self.__id} attacks player {target_player.get_id()}, hand {hand_id}")
+    # add finger to the hand
+    hand.add_finger(number_of_fingers_to_add)
+    # instant revive if possible
+    target_player.try_revive()
+    # check if the player is still alive
+    target_player.checkIfAlive()
+
+  def checkIfAlive(self):
+    if not any(hand.is_alive() for hand in self.__hands):
+      print(f"Player {self.__id} dies")
+      self.__is_playing = False
 
   def pick_strategy(self):
     return Strategy(0)
@@ -36,6 +45,16 @@ class Player:
     if other_hand.get_fingers()>=1:
       other_hand.take_off_finger()
       dead_hand.revive()
+
+  def try_revive(self):
+    dead_hands = [i for i, h in enumerate(self.__hands) if not h.is_alive()]
+    alive_hands = [i for i, h in enumerate(self.__hands) if h.is_alive() and h.get_fingers() >= 2]
+
+    if dead_hands and alive_hands:
+      self.give_finger_to_dead_hand(dead_hands[0], alive_hands[0])
+      return True
+    return False
+
 
   def get_hands(self):
     return self.__hands
